@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import io
 import re
 import shutil
@@ -57,14 +58,25 @@ def raw_key(yyyymm: str) -> str:
     return f"divvy_trips/ingest_year={yyyymm[:4]}/ingest_month={yyyymm[4:]}/{yyyymm}-divvy-tripdata.csv"
 
 
+@functools.lru_cache(maxsize=1)
+def _s3_client():
+    """One boto3 S3 client, reused across every file this process lands.
+
+    `main()`'s `--months` loop can call `_put` a year's worth of times in one
+    run; building a fresh client (and its own connection pool) per file would
+    redo boto3's session/credential setup for no benefit.
+    """
+    import boto3  # only needed for the AWS path
+
+    return boto3.client("s3")
+
+
 def _put(dest: str, key: str, data: bytes) -> str:
     if dest.startswith("s3://"):
-        import boto3  # only needed for the AWS path
-
         bucket, _, prefix = dest[5:].partition("/")
         full_key = f"{prefix.rstrip('/')}/{key}".lstrip("/")
-        boto3.client("s3").put_object(Bucket=bucket, Key=full_key, Body=data,
-                                      ServerSideEncryption="AES256")
+        _s3_client().put_object(Bucket=bucket, Key=full_key, Body=data,
+                                 ServerSideEncryption="AES256")
         return f"s3://{bucket}/{full_key}"
     path = Path(dest) / key
     path.parent.mkdir(parents=True, exist_ok=True)
