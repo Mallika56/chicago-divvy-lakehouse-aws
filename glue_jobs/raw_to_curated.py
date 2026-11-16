@@ -45,7 +45,7 @@ quarantine.cache()
 write_parquet(curated, args["CURATED_PATH"], partitioned=True)
 write_parquet(quarantine, args["QUARANTINE_PATH"], partitioned=False)
 
-metrics = run_metrics(raw, curated, quarantine)
+metrics = run_metrics(curated, quarantine)
 metrics["job_run_finished_utc"] = datetime.now(timezone.utc).isoformat()
 bucket, _, prefix = args["METRICS_PATH"][5:].partition("/")
 boto3.client("s3").put_object(

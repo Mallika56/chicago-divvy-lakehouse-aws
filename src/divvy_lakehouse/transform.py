@@ -201,14 +201,23 @@ def transform(raw: DataFrame) -> tuple[DataFrame, DataFrame]:
     return split_valid_invalid(tagged)
 
 
-def run_metrics(raw: DataFrame, valid: DataFrame, invalid: DataFrame) -> dict:
-    """Row counts for the run log, so every run can be audited."""
+def run_metrics(valid: DataFrame, invalid: DataFrame) -> dict:
+    """Row counts for the run log, so every run can be audited.
+
+    `rows_read` is `rows_curated + rows_quarantined` rather than a separate
+    `raw.count()`: every row lands in exactly one of curated or quarantine
+    (enforced by the `valid.count() + invalid.count() == raw.count()` test),
+    so counting `raw` directly would just re-read every source file a second
+    time for a number this already gives for free.
+    """
+    rows_curated = valid.count()
+    rows_quarantined = invalid.count()
     by_reason = {r["dq_reason"]: r["n"] for r in
                  invalid.groupBy("dq_reason").agg(F.count("*").alias("n")).collect()}
     return {
-        "rows_read": raw.count(),
-        "rows_curated": valid.count(),
-        "rows_quarantined": invalid.count(),
+        "rows_read": rows_curated + rows_quarantined,
+        "rows_curated": rows_curated,
+        "rows_quarantined": rows_quarantined,
         "quarantined_by_reason": dict(sorted(by_reason.items(), key=lambda kv: -kv[1])),
     }
 

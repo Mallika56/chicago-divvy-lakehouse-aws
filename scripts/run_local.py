@@ -50,7 +50,7 @@ def main() -> None:
     write_parquet(curated, str(LAKE / "curated/divvy_trips"), partitioned=True)
     write_parquet(quarantine, str(LAKE / "quarantine/divvy_trips"), partitioned=False)
 
-    metrics = run_metrics(raw, curated, quarantine)
+    metrics = run_metrics(curated, quarantine)
     (ROOT / "docs/results").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs/results/run_metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2))
