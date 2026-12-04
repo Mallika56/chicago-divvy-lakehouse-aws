@@ -15,7 +15,7 @@ Pipeline steps
 
 from __future__ import annotations
 
-from pyspark.sql import DataFrame, SparkSession, Window
+from pyspark.sql import Column, DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType
 
@@ -57,7 +57,8 @@ def read_raw(spark: SparkSession, path: str) -> DataFrame:
     )
 
 
-def _blank_to_null(col: str):
+def _blank_to_null(col: str) -> Column:
+    """Trim a column and turn an empty (post-trim) string into NULL."""
     trimmed = F.trim(F.col(col))
     return F.when(trimmed == "", None).otherwise(trimmed)
 
@@ -87,8 +88,12 @@ def standardize(df: DataFrame) -> DataFrame:
     )
 
 
-def _haversine_km(lat1, lng1, lat2, lng2):
-    """Straight-line ("as the crow flies") distance on a sphere, in km."""
+def _haversine_km(lat1: str, lng1: str, lat2: str, lng2: str) -> Column:
+    """Straight-line ("as the crow flies") distance on a sphere, in km.
+
+    Each argument is a column *name*; the degree values are looked up and
+    converted to radians inside this function.
+    """
     r = 6371.0
     lat1, lng1, lat2, lng2 = (F.col(c) for c in (lat1, lng1, lat2, lng2))
     dlat = F.radians(lat2 - lat1)
