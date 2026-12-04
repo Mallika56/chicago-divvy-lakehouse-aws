@@ -13,8 +13,13 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType
 
 from divvy_lakehouse.transform import (
-    RAW_SCHEMA, add_derived, apply_quality_rules, deduplicate, read_raw,
-    standardize, transform,
+    RAW_SCHEMA,
+    add_derived,
+    apply_quality_rules,
+    deduplicate,
+    read_raw,
+    standardize,
+    transform,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,14 +28,14 @@ SAMPLE = ROOT / "data/sample/raw"
 
 
 def _row(**overrides):
-    base = dict(
-        ride_id="AAAA000000000001", rideable_type="classic_bike",
-        started_at="2026-07-01 08:00:00.000", ended_at="2026-07-01 08:15:00.000",
-        start_station_name="Clark St & Elm St", start_station_id="TA1",
-        end_station_name="Wells St & Concord Ln", end_station_id="TA2",
-        start_lat="41.9029", start_lng="-87.6313", end_lat="41.9121", end_lng="-87.6347",
-        member_casual="member", source_file="202607-divvy-tripdata.csv",
-    )
+    base = {
+        "ride_id": "AAAA000000000001", "rideable_type": "classic_bike",
+        "started_at": "2026-07-01 08:00:00.000", "ended_at": "2026-07-01 08:15:00.000",
+        "start_station_name": "Clark St & Elm St", "start_station_id": "TA1",
+        "end_station_name": "Wells St & Concord Ln", "end_station_id": "TA2",
+        "start_lat": "41.9029", "start_lng": "-87.6313", "end_lat": "41.9121", "end_lng": "-87.6347",
+        "member_casual": "member", "source_file": "202607-divvy-tripdata.csv",
+    }
     base.update(overrides)
     return base
 
@@ -65,16 +70,16 @@ def test_iso_weekday_sunday_is_7(spark):
 
 
 @pytest.mark.parametrize("override, reason", [
-    (dict(ride_id=""), "missing_ride_id"),
-    (dict(started_at="not a date"), "bad_timestamp"),
-    (dict(rideable_type="unicycle"), "unknown_rideable_type"),
-    (dict(member_casual="guest"), "unknown_rider_type"),
-    (dict(ended_at="2026-07-01 07:59:00"), "non_positive_duration"),
-    (dict(ended_at="2026-07-01 08:00:30"), "too_short_under_1_min"),
-    (dict(ended_at="2026-07-02 09:00:00"), "too_long_over_24h"),
-    (dict(end_lat="", end_lng=""), "missing_end_location"),
-    (dict(end_lat="40.71", end_lng="-74.00"), "outside_service_area"),
-    (dict(start_station_name="Hastings Test Station"), "non_customer_station"),
+    ({"ride_id": ""}, "missing_ride_id"),
+    ({"started_at": "not a date"}, "bad_timestamp"),
+    ({"rideable_type": "unicycle"}, "unknown_rideable_type"),
+    ({"member_casual": "guest"}, "unknown_rider_type"),
+    ({"ended_at": "2026-07-01 07:59:00"}, "non_positive_duration"),
+    ({"ended_at": "2026-07-01 08:00:30"}, "too_short_under_1_min"),
+    ({"ended_at": "2026-07-02 09:00:00"}, "too_long_over_24h"),
+    ({"end_lat": "", "end_lng": ""}, "missing_end_location"),
+    ({"end_lat": "40.71", "end_lng": "-74.00"}, "outside_service_area"),
+    ({"start_station_name": "Hastings Test Station"}, "non_customer_station"),
 ])
 def test_each_rule_catches_its_case(spark, override, reason):
     assert _tag(spark, [_row(**override)]).first().dq_reason == reason
