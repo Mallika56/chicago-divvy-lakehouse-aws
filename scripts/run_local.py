@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from pyspark.sql import SparkSession  # noqa: E402
+from pyspark.sql import SparkSession
 
-from divvy_lakehouse.ingest import ingest_from_dir  # noqa: E402
-from divvy_lakehouse.transform import read_raw, run_metrics, transform, write_parquet  # noqa: E402
+from divvy_lakehouse.ingest import ingest_from_dir
+from divvy_lakehouse.transform import read_raw, run_metrics, transform, write_parquet
 
 LAKE = ROOT / "lake"
 
@@ -57,7 +57,7 @@ def main() -> None:
     spark.stop()
 
     print("3) Query: running sql/athena/*.sql with DuckDB")
-    from run_queries import run_all  # noqa: E402  (scripts/ is on sys.path when run directly)
+    from run_queries import run_all
 
     run_all()
 
