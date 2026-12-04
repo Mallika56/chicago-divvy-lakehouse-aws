@@ -26,6 +26,7 @@ import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 from divvy_lakehouse.transform import RAW_COLUMNS
 
@@ -59,7 +60,7 @@ def raw_key(yyyymm: str) -> str:
 
 
 @functools.lru_cache(maxsize=1)
-def _s3_client():
+def _s3_client() -> Any:
     """One boto3 S3 client, reused across every file this process lands.
 
     `main()`'s `--months` loop can call `_put` a year's worth of times in one
@@ -72,6 +73,10 @@ def _s3_client():
 
 
 def _put(dest: str, key: str, data: bytes) -> str:
+    """Write `data` under `key` relative to `dest` (an s3:// URI or a local dir).
+
+    Returns the full destination path (s3:// URI or local filesystem path).
+    """
     if dest.startswith("s3://"):
         bucket, _, prefix = dest[5:].partition("/")
         full_key = f"{prefix.rstrip('/')}/{key}".lstrip("/")
