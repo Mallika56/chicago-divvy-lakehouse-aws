@@ -1,9 +1,9 @@
 from pathlib import Path
 
 import pytest
+from run_queries import to_duckdb
 
 from divvy_lakehouse.ingest import check_header, ingest_from_dir, month_range, raw_key
-from run_queries import to_duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 
