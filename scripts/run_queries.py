@@ -39,7 +39,7 @@ def connect() -> duckdb.DuckDBPyConnection:
     return con
 
 
-def run_all() -> dict[str, "object"]:
+def run_all() -> dict[str, object]:
     """Run every non-Athena-only query in sql/athena/, saving and returning each result."""
     RESULTS.mkdir(parents=True, exist_ok=True)
     con = connect()
