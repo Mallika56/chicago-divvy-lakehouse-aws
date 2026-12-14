@@ -128,6 +128,7 @@ pip install -r requirements.txt
 python scripts/run_local.py     # ingest sample → Spark ETL → DuckDB runs the Athena SQL
 python scripts/make_charts.py   # rebuild the charts in docs/img/
 python -m pytest -q             # 23 tests
+ruff check .                    # lint, same check CI runs
 cfn-lint infra/template.yaml    # validate the CloudFormation template
 ```
 
