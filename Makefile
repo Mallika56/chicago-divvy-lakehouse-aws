@@ -6,4 +6,5 @@ run:      ## ingest sample -> Spark ETL -> DuckDB queries (no AWS needed)
 test:
 	python -m pytest -q
 lint:
+	ruff check .
 	cfn-lint infra/template.yaml
